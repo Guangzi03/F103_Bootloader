@@ -1,0 +1,87 @@
+# ============================================================
+# 1. 构建输出目录（CMake / Ninja / IDE）
+# ============================================================
+build/
+build-*/
+cmake-build-*/
+out/
+Debug/
+Release/
+
+# ============================================================
+# 2. CMake 生成文件（如果构建目录在源码树内）
+# ============================================================
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+cmake.check_cache
+CMakeUserPresets.json
+CMakeConfigureLog.yaml
+compile_commands.json
+InstallScripts.json
+TargetDirectories.txt
+pkgRedirects/
+build.ninja
+rules.ninja
+.ninja_deps
+.ninja_log
+
+# ============================================================
+# 3. 编译产物
+#    （若需要把发布的固件提交进仓库，请删掉 *.bin / *.hex / *.elf）
+# ============================================================
+*.o
+*.obj
+*.d
+*.a
+*.su
+*.elf
+*.bin
+*.hex
+*.map
+*.axf
+*.lst
+*.crf
+*.dep
+
+# ============================================================
+# 4. STM32CubeMX / Keil / IAR / Eclipse 相关
+#    注意：F103_Bootloader.ioc 是源文件，必须保留，不要忽略
+# ============================================================
+.mxproject
+.settings/
+.project
+.cproject
+.launch
+*.launch
+*.uvguix.*
+*.uvoptx
+*.uvprojx
+*.uvproj
+*.ewp
+*.eww
+JLinkLog.txt
+JLinkSettings.ini
+STM32CubeMX.log
+
+# ============================================================
+# 5. 编辑器 / 系统临时文件
+# ============================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# 6. 本地备份 / 补丁临时文件
+#    STM32F103xx_FLASH.ld.bak、CMakeLists.txt.fix 属于本地临时文件
+#    若其中某个需要纳入版本管理，请把对应行删掉
+# ============================================================
+# *.bak
+*.orig
+*.rej
+# CMakeLists.txt.fix
