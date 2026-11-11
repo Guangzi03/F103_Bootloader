@@ -60,9 +60,9 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size) {
             data16 = uart_rec_buff[i - 1] | (uart_rec_buff[i] << 8);
           }
           HAL_FLASH_Program(TYPEPROGRAM_HALFWORD, flash_addr, data16);
-          flash_write_offset = uart_rec_len + 1;
-          last_byte_flag = 0;
         }
+        flash_write_offset += uart_rec_len + 1;
+        last_byte_flag = 0;
       } else {
         // 正好完全写入
         for (uint16_t i = 0; i < uart_rec_len; i += 2) {
@@ -91,15 +91,20 @@ void HAL_UARTEx_RxEventCallback(UART_HandleTypeDef *huart, uint16_t Size) {
       } else {
         // 上次没有遗留自己饿 这次会留下一个
         // TODO: 待修正，当第一次发送单字节时会书写0x00XX
-        for (uint16_t i = 0; i < uart_rec_len; i += 2) {
-          uint32_t flash_addr = APP_ADDR_BASE + flash_write_offset + i;
-          uint16_t data16 = 0xFF;
-          data16 = uart_rec_buff[i] | (uart_rec_buff[1 + i] << 8);
-          HAL_FLASH_Program(FLASH_TYPEPROGRAM_HALFWORD, flash_addr, data16);
+        if (1 == uart_rec_len && 0 == last_byte_flag) {
+          last_byte_flag = 1;
+          last_byte = uart_rec_buff[0];
+        } else {
+          for (uint16_t i = 0; i + 1 < uart_rec_len; i += 2) {
+            uint32_t flash_addr = APP_ADDR_BASE + flash_write_offset + i;
+            uint16_t data16 = 0xFF;
+            data16 = uart_rec_buff[i] | (uart_rec_buff[1 + i] << 8);
+            HAL_FLASH_Program(FLASH_TYPEPROGRAM_HALFWORD, flash_addr, data16);
+          }
+          last_byte_flag = 1;
+          last_byte = uart_rec_buff[uart_rec_len - 1];
+          flash_write_offset += uart_rec_len - 1;
         }
-        last_byte_flag = 1;
-        last_byte = uart_rec_buff[uart_rec_len - 1];
-        flash_write_offset += uart_rec_len - 1;
       }
     }
     HAL_FLASH_Lock();
